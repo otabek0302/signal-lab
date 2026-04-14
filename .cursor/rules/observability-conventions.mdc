@@ -1,0 +1,35 @@
+---
+description: Metric naming, log format, and Sentry policy for all backend code
+globs: ["apps/backend/**/*.ts"]
+alwaysApply: true
+---
+
+# Observability Conventions
+
+## Prometheus Metrics — Naming
+- Counters: `signal_lab_<noun>_total` (e.g. `scenario_runs_total`)
+- Histograms: `signal_lab_<noun>_seconds` (e.g. `scenario_run_duration_seconds`)
+- All metrics defined ONCE in MetricsService — never `new Counter()` inline
+- Labels: use snake_case, keep cardinality low
+
+## Structured Logging — Format
+Every log must be JSON-serializable. Use:
+```json
+{
+  "timestamp": "ISO-8601",
+  "level": "info|warn|error",
+  "message": "human readable",
+  "context": "ServiceName",
+  "scenarioType": "success|...",
+  "scenarioId": "cuid",
+  "duration": 123,
+  "error": "error message or null"
+}
+```
+Use `this.logger.log(JSON.stringify({...}))` in NestJS services.
+
+## Sentry Policy
+- ONLY capture in `system_error` scenario via `Sentry.captureException()`
+- Initialize once in `main.ts` before `NestFactory.create()`
+- Skip gracefully if `SENTRY_DSN` env var is not set
+- Never import Sentry in feature modules — only in main.ts and ScenarioService

@@ -1,0 +1,33 @@
+{
+  "mcpServers": {},
+  "marketplaceSkills": [
+    {
+      "name": "nestjs-best-practices",
+      "reason": "Covers NestJS module architecture, DI, interceptors, guards — core of our backend"
+    },
+    {
+      "name": "prisma-orm",
+      "reason": "Covers Prisma schema design, migrations, query patterns — our only ORM"
+    },
+    {
+      "name": "next-best-practices",
+      "reason": "Next.js App Router patterns, server components, client components split"
+    },
+    {
+      "name": "shadcn-ui",
+      "reason": "shadcn component usage, customization, and accessibility — our UI system"
+    },
+    {
+      "name": "tailwind-v4-shadcn",
+      "reason": "Tailwind CSS patterns integrated with shadcn — our styling approach"
+    },
+    {
+      "name": "docker-expert",
+      "reason": "Docker Compose multi-service setup, health checks, volume mounts"
+    },
+    {
+      "name": "postgresql-table-design",
+      "reason": "PostgreSQL schema design and indexing — our database"
+    }
+  ]
+}

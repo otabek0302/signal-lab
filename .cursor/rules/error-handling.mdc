@@ -1,0 +1,26 @@
+---
+description: Error handling patterns for backend and frontend
+globs: ["**/*.ts", "**/*.tsx"]
+alwaysApply: true
+---
+
+# Error Handling
+
+## Backend — NestJS
+- ALL controllers are wrapped by `GlobalExceptionFilter`
+- Throw typed NestJS exceptions: `BadRequestException`, `InternalServerErrorException`, `HttpException`
+- Never return error details that leak stack traces to the client
+- Log full error context on the server: `this.logger.error(JSON.stringify({ message, error: e.message, stack: e.stack }))`
+- DTOs use class-validator — ValidationPipe handles 400s automatically
+
+## Frontend — API Errors
+```typescript
+// api.ts — always throw Error with user-friendly message
+if (!res.ok) {
+  const body = await res.json().catch(() => ({}));
+  throw new Error(body.error ?? body.message ?? `Request failed: ${res.status}`);
+}
+```
+- Components catch errors via TanStack Query `onError` callback
+- Show sonner toast on all mutation errors
+- Never show raw stack traces or internal errors to users

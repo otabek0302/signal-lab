@@ -1,0 +1,43 @@
+---
+description: Forbidden and allowed libraries — enforced for all code
+globs: ["**/*.ts", "**/*.tsx"]
+alwaysApply: true
+---
+
+# Stack Constraints
+
+## Frontend — ALLOWED
+- Next.js 14+ App Router
+- shadcn/ui components
+- Tailwind CSS
+- TanStack Query v5 (useQuery, useMutation, QueryClient)
+- React Hook Form v7
+- zod for validation schemas
+- sonner for toasts
+- lucide-react for icons
+
+## Frontend — FORBIDDEN
+❌ Redux, Zustand, Jotai, Recoil (no global state libraries)
+❌ SWR, React Query v3, axios (use fetch or TanStack Query)
+❌ styled-components, emotion, CSS modules (use Tailwind only)
+❌ Any UI library other than shadcn/ui
+
+## Backend — ALLOWED
+- NestJS 11 with TypeScript strict
+- Prisma 5 (PrismaClient via PrismaService singleton)
+- prom-client for Prometheus metrics
+- @sentry/node for error tracking
+- class-validator + class-transformer for DTOs
+- @nestjs/swagger for API docs
+
+## Backend — FORBIDDEN
+❌ TypeORM, Sequelize, Mongoose, Knex (Prisma only)
+❌ Raw SQL (use Prisma queries)
+❌ `any` TypeScript type
+❌ Express directly (NestJS platform only)
+❌ axios (use NestJS HttpService if needed)
+
+## Infra — REQUIRED
+- Docker Compose for all services
+- PostgreSQL 16 via Prisma
+- All config via environment variables

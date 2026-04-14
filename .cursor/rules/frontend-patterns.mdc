@@ -1,0 +1,40 @@
+---
+description: Frontend architecture patterns — data fetching, forms, UI components
+globs: ["apps/frontend/**/*.tsx", "apps/frontend/**/*.ts"]
+alwaysApply: true
+---
+
+# Frontend Patterns
+
+## Server State — TanStack Query ONLY
+```typescript
+// ✅ CORRECT — data fetching
+const { data, isLoading } = useQuery({ queryKey: ['scenario-runs'], queryFn: getScenarioRuns });
+
+// ✅ CORRECT — mutations
+const mutation = useMutation({ mutationFn: runScenario, onSuccess: () => queryClient.invalidateQueries({ queryKey: ['scenario-runs'] }) });
+
+// ❌ FORBIDDEN
+const [data, setData] = useState(null); // no raw useState for server data
+fetch('/api/...').then(...); // no raw fetch outside api.ts
+```
+
+## Forms — React Hook Form ONLY
+```typescript
+// ✅ CORRECT
+const { register, handleSubmit } = useForm<FormData>({ resolver: zodResolver(schema) });
+
+// ❌ FORBIDDEN — no controlled inputs with useState for form fields
+```
+
+## UI Components — shadcn ONLY
+- Use components from `@/components/ui/`
+- Run `npx shadcn add <component>` to add missing components
+- No custom component libraries, no raw HTML buttons/inputs without shadcn
+
+## File Structure
+- `src/app/` — Next.js App Router pages
+- `src/components/` — feature components (scenario-form, run-history, obs-links)
+- `src/components/ui/` — shadcn primitives (do not modify directly)
+- `src/lib/api.ts` — ALL fetch calls go here
+- `src/lib/query-client.ts` — singleton QueryClient

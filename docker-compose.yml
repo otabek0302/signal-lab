@@ -1,0 +1,70 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: signal
+      POSTGRES_PASSWORD: signal
+      POSTGRES_DB: signallab
+    ports: ["5432:5432"]
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U signal"], interval: 5s, timeout: 5s, retries: 5 }
+
+  backend:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+    ports: ["3001:3001"]
+    environment:
+      DATABASE_URL: postgresql://signal:signal@postgres:5432/signallab
+      PORT: 3001
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    depends_on: { postgres: { condition: service_healthy } }
+    volumes: [./apps/backend/src:/app/src]
+
+  frontend:
+    build: { context: ./apps/frontend, dockerfile: Dockerfile }
+    ports: ["3000:3000"]
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+    depends_on: [backend]
+
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    ports: ["9090:9090"]
+    volumes: [./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml]
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus"]
+
+  loki:
+    image: grafana/loki:2.9.4
+    ports: ["3100:3100"]
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes: [./docker/loki/loki-config.yaml:/etc/loki/local-config.yaml, loki_data:/loki]
+
+  promtail:
+    image: grafana/promtail:2.9.4
+    volumes:
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./docker/promtail/promtail.yml:/etc/promtail/config.yml
+    command: -config.file=/etc/promtail/config.yml
+    depends_on: [loki]
+
+  grafana:
+    image: grafana/grafana:10.3.3
+    ports: ["3200:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning
+      - ./docker/grafana/dashboards:/var/lib/grafana/dashboards
+      - grafana_data:/var/lib/grafana
+    depends_on: [prometheus, loki]
+
+volumes:
+  postgres_data:
+  loki_data:
+  grafana_data:

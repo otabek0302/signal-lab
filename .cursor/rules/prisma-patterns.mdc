@@ -1,0 +1,33 @@
+---
+description: How to work with Prisma — patterns, forbidden operations
+globs: ["apps/backend/**/*.ts", "prisma/**/*.prisma"]
+alwaysApply: true
+---
+
+# Prisma Patterns
+
+## PrismaService — Singleton
+- ALWAYS inject `PrismaService` via NestJS DI
+- NEVER instantiate `PrismaClient` directly in feature code
+- PrismaModule is global — no need to import in every module
+
+## Query Patterns
+```typescript
+// ✅ CORRECT
+const run = await this.prisma.scenarioRun.create({ data: { type, status, duration } });
+const runs = await this.prisma.scenarioRun.findMany({ orderBy: { createdAt: 'desc' }, take: 20 });
+
+// ❌ FORBIDDEN
+const result = await this.prisma.$queryRaw`SELECT * FROM ...`; // no raw SQL
+const client = new PrismaClient(); // no direct instantiation
+```
+
+## Schema Changes
+1. Edit `prisma/schema.prisma`
+2. Run `npx prisma migrate dev --name <description>`
+3. Run `npx prisma generate`
+4. Restart backend dev server
+
+## Migration in Docker
+- Migrations run automatically via `CMD: npx prisma migrate deploy && node dist/main`
+- Never run `migrate dev` in production/Docker
