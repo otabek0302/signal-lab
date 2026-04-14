@@ -11,6 +11,9 @@ ingester:
         store: inmemory
       replication_factor: 1
     final_sleep: 0s
+  wal:
+    enabled: true
+    dir: /loki/wal
   chunk_idle_period: 5m
   chunk_retain_period: 30s
 
@@ -31,6 +34,10 @@ storage_config:
     shared_store: filesystem
   filesystem:
     directory: /loki/chunks
+
+compactor:
+  working_directory: /loki/compactor
+  shared_store: filesystem
 
 limits_config:
   enforce_metric_name: false
